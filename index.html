@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BuildAI</title>
+<style>
+:root{--gl:rgba(255,255,255,.4);--gb:rgba(255,255,255,.75);--sh:rgba(80,60,160,.18);--hl:.9;--bg:#eef0fb;--sf:#fff;--tx:#14141f;--mu:#6b6b80;--bd:#e3e3ee;--ac:#6d4aff;--ac2:#b44aff;--ok:#16a34a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.18);--sh:rgba(0,0,0,.5);--hl:.3;--bg:#0b0b14;--sf:#171723;--tx:#f0f0fa;--mu:#9a9ab5;--bd:#2a2a3d;color-scheme:dark}}
+:root[data-theme="dark"]{--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.18);--sh:rgba(0,0,0,.5);--hl:.3;--bg:#0b0b14;--sf:#171723;--tx:#f0f0fa;--mu:#9a9ab5;--bd:#2a2a3d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(600px 400px at 15% 10%,rgba(109,74,255,.4),transparent 60%),radial-gradient(500px 400px at 85% 20%,rgba(255,74,200,.3),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(40,180,255,.3),transparent 60%);animation:fl 14s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate3d(0,-30px,0) scale(1.1)}}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);position:relative}
+.logo{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+.sp{flex:1}
+.b{position:relative;overflow:hidden;border:1px solid var(--gb);background:linear-gradient(135deg,rgba(255,255,255,.3),var(--gl));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border-radius:14px;padding:8px 14px;box-shadow:inset 0 1px 1px rgba(255,255,255,var(--hl)),inset 0 -8px 14px rgba(255,255,255,.06),0 6px 18px var(--sh);transition:transform .25s cubic-bezier(.3,1.7,.5,1),box-shadow .2s}
+.b::after{content:"";position:absolute;left:10%;right:10%;top:2px;height:42%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+.b:hover{transform:translateY(-2px) scale(1.05)}
+.b:active{transform:scale(.93)}
+.pri{background:linear-gradient(135deg,rgba(109,74,255,.9),rgba(190,74,255,.85));color:#fff;border-color:rgba(255,255,255,.5);font-weight:600;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 8px 26px rgba(109,74,255,.55)}
+.pri:disabled{opacity:.5}
+#app{display:flex;flex-direction:column;height:100%;position:relative;z-index:1}
+#home{flex:1;overflow:auto;padding:36px 18px;text-align:center}
+#home h1{font-size:clamp(28px,6vw,46px);line-height:1.15;margin:20px auto 10px;max-width:700px}
+#home p{color:var(--mu);margin:0 auto 22px;max-width:520px}
+.box{max-width:680px;margin:0 auto;background:var(--gl);border:1px solid var(--gb);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border-radius:24px;padding:14px;text-align:left;box-shadow:inset 0 1px 1px rgba(255,255,255,var(--hl)),0 20px 50px var(--sh)}
+.box textarea{width:100%;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;resize:none;min-height:84px}
+.row{display:flex;justify-content:flex-end;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto;max-width:680px}
+.chip{border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:99px;padding:7px 15px;font-size:13px;box-shadow:inset 0 1px 1px rgba(255,255,255,var(--hl)),0 4px 12px var(--sh);transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+.chip:active{transform:scale(.93)}
+.chip:hover{border-color:var(--ac)}
+#builder{flex:1;display:none;min-height:0}
+#builder.on{display:flex}
+#chat{width:340px;border-right:1px solid var(--gb);display:flex;flex-direction:column;background:var(--gl);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-height:0}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.m.u{align-self:flex-end;background:var(--ac);color:#fff}
+.m.a{align-self:flex-start;background:var(--gl);border:1px solid var(--gb);box-shadow:inset 0 1px 1px rgba(255,255,255,var(--hl))}
+#cin{border-top:1px solid var(--bd);padding:10px;display:flex;gap:8px}
+#cin textarea{flex:1;resize:none;height:44px;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--bg);color:var(--tx);font:inherit}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);flex-wrap:wrap}
+.bar .b.on{background:linear-gradient(135deg,rgba(109,74,255,.9),rgba(190,74,255,.85));color:#fff;border-color:rgba(255,255,255,.5)}
+#stage{flex:1;overflow:auto;background:transparent;display:flex;justify-content:center;padding:12px;min-height:0}
+#frameWrap{width:100%;height:100%;transition:width .3s;background:#fff;border:1px solid var(--gb);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px var(--sh)}
+iframe{width:100%;height:100%;border:0;background:#fff}
+#code{flex:1;display:none;min-height:0}
+#tree{width:150px;border-right:1px solid var(--bd);padding:10px;color:var(--mu);font-size:13px;background:var(--sf)}
+#tree div{color:var(--tx);background:var(--bg);padding:4px 8px;border-radius:6px}
+#ta{flex:1;border:0;outline:0;resize:none;background:var(--bg);color:var(--tx);font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;white-space:pre;overflow:auto}
+#pm{position:absolute;right:14px;top:52px;z-index:5;background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:0 20px 50px var(--sh);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:230px;max-height:60vh;overflow:auto;display:none}
+#pm.on{display:block}
+.pi{display:flex;align-items:center;gap:6px;padding:6px;border-radius:8px}
+.pi:hover{background:var(--bg)}
+.pi span{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi button{border:0;background:none;color:var(--mu);padding:2px 6px}
+.empty{color:var(--mu);padding:8px}
+#tabs{display:none}
+.seg{display:flex;gap:6px;margin-right:auto}
+.seg .b.on{background:linear-gradient(135deg,rgba(109,74,255,.9),rgba(190,74,255,.85));color:#fff;border-color:rgba(255,255,255,.5)}
+.b:disabled{opacity:.6;cursor:default}
+#home h2{margin:40px 0 0;font-size:26px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;max-width:1000px;margin:26px auto 30px;text-align:left}
+.pc{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--gl);border:1px solid var(--gb);border-radius:22px;padding:20px;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 1px rgba(255,255,255,var(--hl)),0 16px 40px var(--sh)}
+.pc.cur{outline:2px solid var(--ac)}
+.pc h3{margin:0}
+.pc .pr{font-size:32px;font-weight:800}
+.pc .pr small{font-size:13px;color:var(--mu);font-weight:500}
+.pc ul{list-style:none;padding:0;margin:6px 0 8px}
+.pc li{padding:2px 0}
+.tag{position:absolute;top:-10px;right:16px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-size:11px;padding:2px 10px;border-radius:99px}
+#mo{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mb{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;background:var(--sf);border:1px solid var(--gb);border-radius:22px;padding:20px;box-shadow:0 30px 80px var(--sh)}
+.mb h3{margin:0}
+.mb input{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg);color:var(--tx);font:inherit}
+.mb .u{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;font-weight:600;word-break:break-all}
+.mb small{color:var(--mu)}
+a.b{text-decoration:none;text-align:center;display:block;color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:none;max-width:90%;text-align:center;padding:10px 16px;border-radius:14px;background:var(--sf);border:1px solid var(--gb);box-shadow:0 12px 30px var(--sh)}
+@media (max-width:760px){
+ #builder.on{flex-direction:column}
+ #chat{width:100%;border-right:0;border-bottom:1px solid var(--bd);height:42%}
+ #tree{display:none}
+ #tabs{display:flex}
+ .dev{display:none}
+}
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+<div id="app">
+<header>
+ <span class="logo" id="logo">✨ BuildAI</span><span class="sp"></span>
+ <button class="b" id="lbtn">Log in</button>
+ <button class="b" id="plbtn">💎 Plans</button>
+ <button class="b" id="pbtn">My Projects</button>
+ <button class="b" id="theme" aria-label="Toggle theme">🌓</button>
+ <div id="pm"></div>
+</header>
+
+<section id="home">
+ <h1>Describe it. <br>We’ll build it.</h1>
+ <p>Turn a plain-text idea into a working website or app, with a live preview in seconds.</p>
+ <div class="box">
+  <textarea id="hp" placeholder="Describe the app or website you want…"></textarea>
+  <div class="row"><span class="seg"><button class="b on" data-t="web">🌐 Website</button><button class="b" data-t="app">📱 App</button></span><button class="b pri" id="go">Generate ✨</button></div>
+ </div>
+ <div class="chips" id="chips"></div>
+ <h2 id="pricing">Pricing</h2>
+ <div class="plans" id="plans"></div>
+</section>
+
+<section id="builder">
+ <div id="chat">
+  <div id="msgs"></div>
+  <div id="cin"><textarea id="ci" placeholder="Ask for a change… e.g. make the header blue"></textarea><button class="b pri" id="send">Send</button></div>
+ </div>
+ <div id="main">
+  <div class="bar">
+   <button class="b on" id="tPrev">Preview</button>
+   <button class="b" id="tCode">Code</button>
+   <span class="sp"></span>
+   <span class="dev"><button class="b on" data-w="100%">🖥</button> <button class="b" data-w="768px">📱 Tablet</button> <button class="b" data-w="390px">📲 Mobile</button></span>
+   <button class="b" id="dl">⬇ ZIP</button><button class="b" id="pw">📲 PWA</button><button class="b pri" id="pub">🚀 Publish</button>
+  </div>
+  <div id="stage"><div id="frameWrap"><iframe id="fr" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div id="code"><div id="tree">Files<div>📄 index.html</div></div><textarea id="ta" spellcheck="false"></textarea></div>
+ </div>
+</section>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TPL={Portfolio:"A modern personal portfolio for a photographer with hero, gallery, about and contact form",
+Shop:"An online store for handmade candles with product grid, cart drawer and checkout button",
+Blog:"A clean blog with featured post, article list, categories and newsletter signup",
+Restaurant:"A restaurant website with menu, opening hours, reservation form and location",
+"To-do app":"A to-do app with add, complete, delete, filters and a progress bar"};
+var code="",busy=false,hist=[],cur=null,projects=[];
+var SYS="You are BuildAI, a web app generator. Output ONLY one complete, self-contained HTML file (inline CSS and JS, no external resources, responsive, modern clean design, working interactions). No markdown fences, no explanations.";
+
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function load(){}
+function save(){}
+
+// theme
+var th=ls("buildai_theme");if(th)document.documentElement.setAttribute("data-theme",th);
+$("theme").onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")==="dark"||(!d.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);var n=dark?"light":"dark";d.setAttribute("data-theme",n);ls("buildai_theme",n)};
+
+// chips
+Object.keys(TPL).forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent=k;b.onclick=function(){$("hp").value=TPL[k];$("hp").focus()};$("chips").appendChild(b)});
+
+function show(b){$("home").style.display=b?"none":"block";$("builder").classList.toggle("on",b)}
+function msg(t,c){var d=document.createElement("div");d.className="m "+c;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
+function render(){$("fr").srcdoc=code;$("ta").value=code}
+function clean(t){t=t.replace(/^\s*```(?:html)?\s*/i,"").replace(/```\s*$/,"");var i=t.search(/<!doctype|<html/i);return i>0?t.slice(i):t}
+
+async function gen(req){
+ if(busy)return; if(!me){authModal();return}
+ busy=true;$("send").disabled=$("go").disabled=true;
+ msg(req,"u");var out=msg("Building… this takes up to a minute.","a");
+ try{
+  var j=await api("POST","/api/generate",{prompt:req,type:ptype,projectId:cur?cur.id:null});
+  code=j.code;cur=j.project;render();
+  projects=(await api("GET","/api/projects")).projects;drawPlans();
+  out.textContent="Done ✅ Tell me what to change.";
+ }catch(e){out.textContent=e.status===402?e.message+" Tap Plans to upgrade.":(e.message||"Something went wrong.")}
+ finally{busy=false;$("send").disabled=$("go").disabled=false}
+}
+function persist(){if(cur&&me)api("PATCH","/api/projects/"+cur.id,{code:code}).catch(function(){})}
+function start(){var v=$("hp").value.trim();if(!v)return;if(!me){authModal();return}if(used(ptype)>=lim(ptype)){toast("Your "+PL[plan].n+" plan allows "+lim(ptype)+" "+(ptype==="web"?"website(s)":"app(s)")+". Upgrade to create more.");$("pricing").scrollIntoView({behavior:"smooth"});return}code="";cur=null;$("msgs").innerHTML="";show(true);gen(v)}
+$("go").onclick=start;
+$("send").onclick=function(){var v=$("ci").value.trim();if(!v)return;$("ci").value="";gen(v)};
+$("ci").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}};
+$("logo").onclick=function(){show(false)};
+
+// tabs
+function tab(c){$("tPrev").classList.toggle("on",!c);$("tCode").classList.toggle("on",c);$("stage").style.display=c?"none":"flex";$("code").style.display=c?"flex":"none"}
+$("tPrev").onclick=function(){if($("ta").value!==code){code=$("ta").value;render();if(cur)persist("")}tab(false)};
+$("tCode").onclick=function(){tab(true)};
+document.querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){$("frameWrap").style.width=b.dataset.w;document.querySelectorAll("[data-w]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+
+// download
+$("dl").onclick=async function(){
+ if(!code)return;
+ dlzip(false);
+};
+
+// projects
+function plist(){
+ var m=$("pm");m.innerHTML="";
+ if(!me){m.innerHTML='<div class="empty">Log in to see your projects.</div>';return}
+ if(!projects.length){m.innerHTML='<div class="empty">No saved projects yet.</div>';return}
+ async function re(){projects=(await api("GET","/api/projects")).projects;plist();drawPlans()}
+ projects.forEach(function(p){
+  var r=document.createElement("div");r.className="pi";
+  var s=document.createElement("span");s.textContent=p.name;s.onclick=function(){cur=p;code=p.code;$("msgs").innerHTML="";msg("Opened “"+p.name+"”.","a");render();show(true);m.classList.remove("on")};
+  var rn=document.createElement("button");rn.textContent="✏️";rn.onclick=function(){var n=prompt("Rename project",p.name);if(n)api("PATCH","/api/projects/"+p.id,{name:n}).then(re)};
+  var dp=document.createElement("button");dp.textContent="⧉";dp.onclick=function(){api("POST","/api/projects/"+p.id+"/dup").then(re).catch(function(e){toast(e.message)})};
+  var dl=document.createElement("button");dl.textContent="🗑";dl.onclick=function(){if(confirm("Delete this project?"))api("DELETE","/api/projects/"+p.id).then(re)};
+  [s,rn,dp,dl].forEach(function(x){r.appendChild(x)});m.appendChild(r);
+ });
+}
+$("pbtn").onclick=function(){plist();$("pm").classList.toggle("on")};
+var PL={free:{n:"Free",p:"₹0",per:"",w:1,a:1},weekly:{n:"Weekly",p:"₹100",per:"/week",w:4,a:3},monthly:{n:"Monthly",p:"₹349",per:"/month",w:10,a:5},pro:{n:"Monthly Pro",p:"₹599",per:"/month",w:20,a:15}};
+var plan="free";
+var ptype="web",tmr,tt=document.createElement("div");tt.id="toast";document.body.appendChild(tt);
+function toast(t){tt.textContent=t;tt.style.display="block";clearTimeout(tmr);tmr=setTimeout(function(){tt.style.display="none"},4000)}
+function used(t){return projects.filter(function(p){return (p.type||"web")===t}).length}
+function lim(t){return PL[plan][t==="web"?"w":"a"]}
+function drawPlans(){
+ var g=$("plans");g.innerHTML="";
+ Object.keys(PL).forEach(function(k){
+  var P=PL[k],c=document.createElement("div");c.className="pc"+(k===plan?" cur":"");
+  if(k==="monthly"){var tg=document.createElement("span");tg.className="tag";tg.textContent="Popular";c.appendChild(tg)}
+  var h=document.createElement("h3");h.textContent=P.n;
+  var pr=document.createElement("div");pr.className="pr";pr.textContent=P.p;var sm=document.createElement("small");sm.textContent=P.per;pr.appendChild(sm);
+  var ul=document.createElement("ul");[P.w+" websites",P.a+" apps"].forEach(function(x){var li=document.createElement("li");li.textContent="✓ "+x;ul.appendChild(li)});
+  c.appendChild(h);c.appendChild(pr);c.appendChild(ul);
+  if(k===plan){var u=document.createElement("div");u.style.cssText="font-size:13px;color:var(--mu);margin-bottom:8px";u.textContent="Used: websites "+used("web")+"/"+P.w+" · apps "+used("app")+"/"+P.a;c.appendChild(u)}
+  var b=document.createElement("button");b.className="b"+(k===plan?"":" pri");b.textContent=k===plan?"Current plan":"Choose "+P.n;b.disabled=k===plan;
+  b.onclick=function(){if(k==="free")toast("Free applies automatically when a paid plan ends.");else pay(k)};
+  c.appendChild(b);g.appendChild(c)
+ });
+ $("plbtn").textContent="💎 "+PL[plan].n;
+}
+$("plbtn").onclick=function(){show(false);$("pricing").scrollIntoView({behavior:"smooth"})};
+document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){ptype=b.dataset.t;document.querySelectorAll("[data-t]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+var token=ls("bai_token")||"",me=null;
+async function api(m,u,b){var r=await fetch(u,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:b?JSON.stringify(b):undefined});var j={};try{j=await r.json()}catch(e){}if(!r.ok){var e=new Error(j.error||"Request failed");e.status=r.status;throw e}return j}
+async function boot(){
+ if(token){try{me=await api("GET","/api/me");plan=me.plan;projects=(await api("GET","/api/projects")).projects}catch(e){token="";me=null;ls("bai_token","")}}
+ $("lbtn").textContent=me?"Log out":"Log in";drawPlans();
+}
+$("lbtn").onclick=function(){if(me){token="";ls("bai_token","");location.reload()}else authModal()};
+function authModal(){
+ var o=el("div"),bx=el("div","","mb");o.id="mo";
+ var em=el("input");em.type="email";em.placeholder="Email";em.autocomplete="email";
+ var pw=el("input");pw.type="password";pw.placeholder="Password (8+ characters)";pw.autocomplete="current-password";
+ var er=el("small");
+ function go(path){er.textContent="";api("POST","/api/"+path,{email:em.value,password:pw.value}).then(function(j){token=j.token;ls("bai_token",token);o.remove();boot()}).catch(function(e){er.textContent=e.message})}
+ var li=el("button","Log in","b pri"),su=el("button","Create account","b"),cl=el("button","Close","b");
+ li.onclick=function(){go("login")};su.onclick=function(){go("signup")};cl.onclick=function(){o.remove()};
+ [el("h3","Welcome to BuildAI"),em,pw,er,li,su,cl].forEach(function(x){bx.appendChild(x)});o.appendChild(bx);document.body.appendChild(o);
+}
+async function pay(k){
+ if(!me){authModal();return}
+ if(typeof Razorpay==="undefined"){toast("Payment script didn’t load. Check your connection.");return}
+ try{
+  var o=await api("POST","/api/order",{plan:k});
+  new Razorpay({key:o.key,order_id:o.orderId,amount:o.amount,currency:"INR",name:"BuildAI",description:PL[k].n+" plan",prefill:{email:me.email},theme:{color:"#6d4aff"},
+   handler:async function(r){
+    toast("Verifying payment…");
+    try{var j=await api("POST","/api/verify",r);plan=j.plan;drawPlans();toast("Payment verified ✅ "+PL[plan].n+" plan is active")}
+    catch(e){toast("Payment received, confirming… your plan activates shortly.");setTimeout(boot,6000)}
+   }}).open();
+ }catch(e){toast(e.message||"Couldn’t start payment")}
+}
+function crc(b){var t=crc.t,c,r=-1,i,n,k;if(!t){t=crc.t=[];for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}for(i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){
+ var enc=new TextEncoder(),parts=[],cd=[],off=0,cl=0;
+ files.forEach(function(f){var d=enc.encode(f.d),nm=enc.encode(f.n),c=crc(d),h=new DataView(new ArrayBuffer(30)),g=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);
+  g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
+  cd.push(new Uint8Array(g.buffer),nm);off+=30+nm.length+d.length;cl+=46+nm.length});
+ var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/zip"});
+}
+async function dlzip(pwa){
+ if(!code){toast("Generate something first.");return}
+ var h=code,fs;
+ if(pwa&&/<head[^>]*>/i.test(h))h=h.replace(/<head([^>]*)>/i,'<head$1><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6d4aff"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")<\/script>');
+ fs=[{n:"index.html",d:h},{n:"README.txt",d:"Upload this folder to Netlify Drop (app.netlify.com/drop) or Cloudflare Pages to go live.\n"}];
+ if(pwa)fs.push({n:"manifest.json",d:JSON.stringify({name:"My App",short_name:"App",start_url:"./index.html",display:"standalone",background_color:"#ffffff",theme_color:"#6d4aff",icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml"}]})},
+  {n:"sw.js",d:'self.addEventListener("install",function(e){e.waitUntil(caches.open("v1").then(function(c){return c.addAll(["./","./index.html"])}))});self.addEventListener("fetch",function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}))});'},
+  {n:"icon.svg",d:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#6d4aff"/><text x="50" y="68" font-size="56" text-anchor="middle" fill="#fff">✨</text></svg>'});
+ var u=URL.createObjectURL(zip(fs)),a=document.createElement("a");a.href=u;a.download=pwa?"my-app-pwa.zip":"my-website.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+$("pw").onclick=function(){dlzip(true)};
+$("pub").onclick=function(){
+ if(!code){toast("Generate something first.");return}
+ var o=el("div"),bx=el("div","","mb");o.id="mo";
+ var a=el("a","Open Netlify Drop","b pri");a.href="https://app.netlify.com/drop";a.target="_blank";a.rel="noopener";
+ var c=el("button","Close","b");c.onclick=function(){o.remove()};
+ [el("h3","Publish your site"),el("small","1) Tap ZIP and save the file.\n2) Unzip it.\n3) Open Netlify Drop and drag the folder in. You get a live link in seconds, free.\n\nFor an installable app, use PWA instead of ZIP."),a,c].forEach(function(x){bx.appendChild(x)});
+ bx.firstChild.nextSibling.style.whiteSpace="pre-line";o.appendChild(bx);document.body.appendChild(o);
+};
+boot();
+})();
+</script>
+</body>
+</html>
